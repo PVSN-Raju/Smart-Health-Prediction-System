@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Health Prediction System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <main class="page-shell">
+        <section class="topbar">
+            <a class="brand-mark" href="{{ url_for('index') }}">Smart Health Prediction</a>
+            <div class="topbar-actions">
+                <span class="topbar-user">{{ current_user["full_name"] }}</span>
+                <a class="back-link" href="{{ url_for('logout') }}">Logout</a>
+            </div>
+        </section>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-stack">
+                    {% for category, message in messages %}
+                        <div class="message {{ 'error' if category == 'error' else 'success' }}">
+                            <span>{{ message }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <section class="hero-grid">
+            <div class="hero hero-panel">
+                <p class="eyebrow">Flask + Python + Machine Learning</p>
+                <h1>Clinical Risk Intelligence Dashboard</h1>
+                <p class="intro">
+                    A multi-disease prediction workspace that combines structured medical inputs,
+                    trained machine learning pipelines, and fast browser-based screening flows
+                    inside one responsive Flask application.
+                </p>
+                <div class="hero-actions">
+                    <a class="button-primary" href="#models">Explore disease models</a>
+                    <a class="back-link" href="{{ url_for('history') }}">View prediction history</a>
+                    <span class="hero-note">4 active prediction pipelines</span>
+                </div>
+            </div>
+
+            <aside class="system-panel">
+                <div class="panel-header">
+                    <p class="eyebrow">System Status</p>
+                    <h2>Development Snapshot</h2>
+                </div>
+                <div class="mini-metrics">
+                    <div class="metric-tile">
+                        <span class="metric-value">{{ diseases|length }}</span>
+                        <span class="metric-label">Models</span>
+                    </div>
+                    <div class="metric-tile">
+                        <span class="metric-value">
+                            {{ diseases.values() | selectattr('model_ready') | list | length }}
+                        </span>
+                        <span class="metric-label">Trained</span>
+                    </div>
+                    <div class="metric-tile">
+                        <span class="metric-value">
+                            {{ diseases.values() | selectattr('dataset_ready') | list | length }}
+                        </span>
+                        <span class="metric-label">Datasets</span>
+                    </div>
+                </div>
+                <div class="system-list">
+                    <div class="system-item">
+                        <span class="system-key">Backend</span>
+                        <span class="system-value">Flask routes + model orchestration</span>
+                    </div>
+                    <div class="system-item">
+                        <span class="system-key">ML Stack</span>
+                        <span class="system-value">scikit-learn, pandas, joblib</span>
+                    </div>
+                    <div class="system-item">
+                        <span class="system-key">UX Goal</span>
+                        <span class="system-value">Responsive, clinical, production-style UI</span>
+                    </div>
+                </div>
+            </aside>
+        </section>
+
+        <section class="info-ribbon">
+            <article class="info-card">
+                <h3>Model Selection</h3>
+                <p>Each disease has its own dedicated training pipeline, input schema, and prediction route.</p>
+            </article>
+            <article class="info-card">
+                <h3>Functional Forms</h3>
+                <p>Mixed numeric and categorical medical inputs now support richer healthcare datasets.</p>
+            </article>
+            <article class="info-card">
+                <h3>Portfolio Depth</h3>
+                <p>This project demonstrates ML engineering, backend integration, data preprocessing, and UI systems.</p>
+            </article>
+        </section>
+
+        <section class="section-heading" id="models">
+            <div>
+                <p class="eyebrow">Prediction Modules</p>
+                <h2>Available Disease Panels</h2>
+            </div>
+            <p class="section-copy">
+                Open any module below to enter patient values, run the trained classifier,
+                and inspect the current model readiness status.
+            </p>
+        </section>
+
+        <section class="section-heading compact-heading">
+            <div>
+                <p class="eyebrow">Stored Results</p>
+                <h2>Recent Predictions</h2>
+            </div>
+            <p class="section-copy">
+                Recent inferences are now persisted in SQLite and can also be fetched through the API.
+            </p>
+        </section>
+
+        <section class="history-strip">
+            {% if recent_predictions %}
+                {% for item in recent_predictions %}
+                    <article class="history-mini-card {{ 'risk' if item.prediction == 1 else 'safe' }}">
+                        <div class="history-top">
+                            <p class="card-tag">{{ item.disease_name }}</p>
+                            <span class="history-time">{{ item.created_at }}</span>
+                        </div>
+                        <h3>{{ 'Higher risk' if item.prediction == 1 else 'Lower risk' }}</h3>
+                        {% if item.probability is not none %}
+                            <p class="history-probability">Probability: {{ '%.1f'|format(item.probability) }}%</p>
+                        {% endif %}
+                    </article>
+                {% endfor %}
+            {% else %}
+                <article class="history-empty">
+                    <h3>No saved predictions yet</h3>
+                    <p>Run a model once and your recent results will appear here.</p>
+                </article>
+            {% endif %}
+        </section>
+
+        <section class="selector-grid">
+            {% for disease_key, disease in diseases.items() %}
+                <article class="selector-card">
+                    <div class="selector-top">
+                        <p class="card-tag">{{ disease.name }}</p>
+                        <span class="field-count">{{ disease.fields|length }} inputs</span>
+                    </div>
+                    <h3>{{ disease.name }} Prediction</h3>
+                    <p class="card-copy">{{ disease.description }}</p>
+                    <div class="status-row">
+                        <span class="status-pill {{ 'ready' if disease.dataset_ready else 'missing' }}">
+                            Dataset {{ 'ready' if disease.dataset_ready else 'missing' }}
+                        </span>
+                        <span class="status-pill {{ 'ready' if disease.model_ready else 'missing' }}">
+                            Model {{ 'ready' if disease.model_ready else 'not trained' }}
+                        </span>
+                    </div>
+                    <div class="selector-footer">
+                        <a class="card-link" href="{{ url_for('predict_disease', disease_key=disease_key) }}">
+                            Open {{ disease.name }} Module
+                        </a>
+                    </div>
+                </article>
+            {% endfor %}
+        </section>
+    </main>
+</body>
+</html>

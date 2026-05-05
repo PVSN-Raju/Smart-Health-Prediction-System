@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ 'Create Account' if mode == 'signup' else 'Login' }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <main class="page-shell auth-shell">
+        <section class="topbar">
+            <a class="brand-mark" href="{{ url_for('login') }}">Smart Health Prediction</a>
+        </section>
+
+        <section class="auth-layout">
+            <article class="hero-panel auth-hero">
+                <p class="eyebrow">Secure Workspace</p>
+                <h1>{{ 'Create your account' if mode == 'signup' else 'Welcome back' }}</h1>
+                <p class="intro">
+                    {{ 'Create an account to unlock your prediction dashboard, personal history, and protected health screening workflows.' if mode == 'signup' else 'Sign in to access your health prediction workspace, recent results, and API-enabled dashboard.' }}
+                </p>
+                <div class="stack-list">
+                    <span class="stack-pill">Session auth</span>
+                    <span class="stack-pill">SQLite users</span>
+                    <span class="stack-pill">Hashed passwords</span>
+                    <span class="stack-pill">Protected routes</span>
+                </div>
+            </article>
+
+            <section class="card auth-card">
+                <div class="panel-header">
+                    <div>
+                        <p class="eyebrow">{{ 'Signup' if mode == 'signup' else 'Login' }}</p>
+                        <h2>{{ 'Create a new account' if mode == 'signup' else 'Access your dashboard' }}</h2>
+                    </div>
+                </div>
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        <div class="flash-stack">
+                            {% for category, message in messages %}
+                                <div class="message {{ 'error' if category == 'error' else 'success' }}">
+                                    <span>{{ message }}</span>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+
+                <form method="post" class="prediction-form auth-form">
+                    {% if mode == 'signup' %}
+                        <label class="form-field">
+                            <span class="field-label">Full Name</span>
+                            <input type="text" name="full_name" required placeholder="Enter your full name">
+                        </label>
+                    {% endif %}
+                    <label class="form-field">
+                        <span class="field-label">Email</span>
+                        <input type="email" name="email" required placeholder="Enter your email">
+                    </label>
+                    <label class="form-field">
+                        <span class="field-label">Password</span>
+                        <input type="password" name="password" required placeholder="Enter your password">
+                    </label>
+                    {% if mode == 'signup' %}
+                        <label class="form-field">
+                            <span class="field-label">Confirm Password</span>
+                            <input type="password" name="confirm_password" required placeholder="Confirm your password">
+                        </label>
+                    {% endif %}
+                    <div class="form-actions">
+                        <button type="submit" class="button-primary">
+                            {{ 'Create Account' if mode == 'signup' else 'Login' }}
+                        </button>
+                        <p class="form-note">
+                            {% if mode == 'signup' %}
+                                Already have an account? <a class="inline-link" href="{{ url_for('login') }}">Login here</a>
+                            {% else %}
+                                Need an account? <a class="inline-link" href="{{ url_for('signup') }}">Create one</a>
+                            {% endif %}
+                        </p>
+                    </div>
+                </form>
+            </section>
+        </section>
+    </main>
+</body>
+</html>

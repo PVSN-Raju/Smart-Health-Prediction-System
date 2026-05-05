@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prediction History</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <main class="page-shell">
+        <section class="topbar">
+            <a class="brand-mark" href="{{ url_for('index') }}">Smart Health Prediction</a>
+            <div class="topbar-actions">
+                <span class="topbar-user">{{ current_user["full_name"] }}</span>
+                <a class="back-link" href="{{ url_for('logout') }}">Logout</a>
+            </div>
+        </section>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-stack">
+                    {% for category, message in messages %}
+                        <div class="message {{ 'error' if category == 'error' else 'success' }}">
+                            <span>{{ message }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <section class="section-heading detail-heading">
+            <div>
+                <p class="eyebrow">Prediction Logs</p>
+                <h1>Recent Prediction History</h1>
+                <p class="intro">Stored locally in SQLite so the project behaves more like a deployable application.</p>
+            </div>
+            <a class="back-link" href="{{ url_for('index') }}">Back to dashboard</a>
+        </section>
+
+        <section class="history-grid">
+            {% if recent_predictions %}
+                {% for item in recent_predictions %}
+                    <article class="history-card {{ 'risk' if item.prediction == 1 else 'safe' }}">
+                        <div class="history-top">
+                            <p class="card-tag">{{ item.disease_name }}</p>
+                            <span class="history-time">{{ item.created_at }}</span>
+                        </div>
+                        <h3>{{ 'Higher risk' if item.prediction == 1 else 'Lower risk' }}</h3>
+                        {% if item.probability is not none %}
+                            <p class="history-probability">Probability: {{ '%.2f'|format(item.probability) }}%</p>
+                        {% endif %}
+                        <div class="history-inputs">
+                            {% for key, value in item.inputs.items() %}
+                                <span class="history-chip">{{ key }}: {{ value }}</span>
+                            {% endfor %}
+                        </div>
+                    </article>
+                {% endfor %}
+            {% else %}
+                <article class="history-empty">
+                    <h2>No predictions yet</h2>
+                    <p>Run a few disease predictions and they will appear here.</p>
+                </article>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>

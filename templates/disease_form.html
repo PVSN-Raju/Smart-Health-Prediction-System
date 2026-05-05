@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ disease.name }} Prediction</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <main class="page-shell">
+        <section class="topbar">
+            <a class="brand-mark" href="{{ url_for('index') }}">Smart Health Prediction</a>
+            <div class="topbar-actions">
+                <span class="topbar-user">{{ current_user["full_name"] }}</span>
+                <a class="back-link" href="{{ url_for('logout') }}">Logout</a>
+            </div>
+        </section>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-stack">
+                    {% for category, message in messages %}
+                        <div class="message {{ 'error' if category == 'error' else 'success' }}">
+                            <span>{{ message }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <section class="section-heading detail-heading">
+            <div>
+                <p class="eyebrow">Prediction Workspace</p>
+                <h1>{{ disease.name }}</h1>
+                <p class="intro">{{ disease.description }}</p>
+            </div>
+            <a class="back-link" href="{{ url_for('index') }}">Back to all disease models</a>
+        </section>
+
+        <section class="detail-layout">
+            <aside class="detail-sidebar">
+                <article class="sidebar-card">
+                    <p class="eyebrow">Module Notes</p>
+                    <h2>Inference Overview</h2>
+                    <ul class="sidebar-list">
+                        <li>{{ disease.fields|length }} structured patient inputs</li>
+                        <li>Real-time prediction from trained local model</li>
+                        <li>Supports form-based clinical screening workflow</li>
+                    </ul>
+                </article>
+
+                <article class="sidebar-card">
+                    <p class="eyebrow">Development Focus</p>
+                    <div class="stack-list">
+                        <span class="stack-pill">Responsive forms</span>
+                        <span class="stack-pill">Model inference</span>
+                        <span class="stack-pill">Input validation</span>
+                        <span class="stack-pill">Status feedback</span>
+                        <span class="stack-pill">SQLite history</span>
+                        <span class="stack-pill">REST API endpoint</span>
+                    </div>
+                </article>
+
+                {% if prediction is not none %}
+                    <article class="sidebar-card result-panel {{ 'result-risk' if prediction == 1 else 'result-safe' }}">
+                        <p class="eyebrow">Latest Result</p>
+                        <h3>{{ 'Elevated Risk' if prediction == 1 else 'Lower Risk' }}</h3>
+                        <p>{{ disease.positive_message if prediction == 1 else disease.negative_message }}</p>
+                        {% if probability is not none %}
+                            <div class="probability-block">
+                                <div class="probability-meta">
+                                    <span>Estimated confidence</span>
+                                    <strong>{{ '%.2f'|format(probability) }}%</strong>
+                                </div>
+                                <div class="probability-track">
+                                    <span class="probability-fill" style="width: {{ '%.2f'|format(probability) }}%;"></span>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </article>
+                {% endif %}
+            </aside>
+
+            <section class="card form-panel">
+                <div class="panel-header">
+                    <div>
+                        <p class="eyebrow">Patient Input</p>
+                        <h2>Clinical Data Entry</h2>
+                    </div>
+                    <span class="field-count field-count-strong">{{ disease.fields|length }} fields</span>
+                </div>
+
+                <form method="post" class="prediction-form">
+                    {% for field in disease.fields %}
+                        <label class="form-field">
+                            <span class="field-label">{{ field.label }}</span>
+                            {% if field.type == "select" %}
+                                <select name="{{ field.name }}" required>
+                                    {% for option in field.options %}
+                                        <option value="{{ option }}">{{ option }}</option>
+                                    {% endfor %}
+                                </select>
+                            {% else %}
+                                <input type="number" step="any" name="{{ field.name }}" required placeholder="Enter {{ field.label|lower }}">
+                            {% endif %}
+                        </label>
+                    {% endfor %}
+                    <div class="form-actions">
+                        <button type="submit" class="button-primary">Predict {{ disease.name }} Risk</button>
+                        <p class="form-note">All fields are required for the current model workflow.</p>
+                    </div>
+                </form>
+
+                {% if error %}
+                    <div class="message error">
+                        <strong>Action needed.</strong>
+                        <span>{{ error }}</span>
+                    </div>
+                {% endif %}
+
+                {% if prediction is not none %}
+                    <div class="result result-card {{ 'risk' if prediction == 1 else 'safe' }}">
+                        <div class="result-header">
+                            <h3>Prediction Result</h3>
+                            <span class="result-badge">{{ 'High attention' if prediction == 1 else 'Stable signal' }}</span>
+                        </div>
+                        <p>{{ disease.positive_message if prediction == 1 else disease.negative_message }}</p>
+                        {% if probability is not none %}
+                            <div class="probability-block">
+                                <div class="probability-meta">
+                                    <span>Estimated probability</span>
+                                    <strong>{{ '%.2f'|format(probability) }}%</strong>
+                                </div>
+                                <div class="probability-track">
+                                    <span class="probability-fill" style="width: {{ '%.2f'|format(probability) }}%;"></span>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </section>
+        </section>
+    </main>
+</body>
+</html>
